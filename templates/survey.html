@@ -3,16 +3,25 @@
 {% block title %}Survey | QI Dashboard{% endblock %}
 
 {% block content %}
-<section>
+<section class="page-header">
     <h2>QI Dashboard Feedback Survey</h2>
-    <form method="post" action="{{ url_for('survey') }}">
-        <div>
-            <label for="name">Name</label>
-            <input type="text" id="name" name="name" required>
+    <p class="subtitle">Your input guides our next improvements</p>
+</section>
+<section>
+    <form method="post" action="{{ url_for('survey') }}" id="survey-form">
+        <div id="error-summary" class="error-summary" style="display: none;">
+            <p><strong>Please fix the following errors:</strong></p>
+            <ul id="error-list"></ul>
         </div>
 
-        <div>
-            <label for="role">Role</label>
+        <div class="form-group">
+            <label for="name">Name <span class="required-text">(required)</span></label>
+            <input type="text" id="name" name="name" required>
+            <div class="error-message" id="name-error"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="role">Role <span class="required-text">(required)</span></label>
             <select id="role" name="role" required>
                 <option value="" disabled selected>Select your role</option>
                 <option value="Nurse">Nurse</option>
@@ -21,23 +30,101 @@
                 <option value="Administrator">Administrator</option>
                 <option value="Other">Other</option>
             </select>
+            <div class="error-message" id="role-error"></div>
         </div>
 
-        <fieldset>
-            <legend>Satisfaction (1–5)</legend>
+        <fieldset class="form-group">
+            <legend>Satisfaction (1–5) <span class="required-text">(required)</span></legend>
             <label><input type="radio" name="satisfaction" value="1" required> 1</label>
             <label><input type="radio" name="satisfaction" value="2"> 2</label>
             <label><input type="radio" name="satisfaction" value="3"> 3</label>
             <label><input type="radio" name="satisfaction" value="4"> 4</label>
             <label><input type="radio" name="satisfaction" value="5"> 5</label>
+            <div class="error-message" id="satisfaction-error"></div>
         </fieldset>
 
-        <div>
+        <div class="form-group">
             <label for="comments">Comments</label>
             <textarea id="comments" name="comments" rows="4" cols="40" placeholder="Share one thing that would improve your dashboard workflow."></textarea>
         </div>
 
-        <button type="submit">Submit Survey</button>
+        <button type="submit" class="primary-button" id="submit-btn" disabled>Submit Survey</button>
     </form>
+
+    <script>
+        const form = document.querySelector('#survey-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const nameInput = document.getElementById('name');
+        const roleSelect = document.getElementById('role');
+        const satisfactionRadios = document.querySelectorAll('input[name="satisfaction"]');
+        const errorSummary = document.getElementById('error-summary');
+        const errorList = document.getElementById('error-list');
+
+        const errorMessages = {
+            name: 'Please enter your name',
+            role: 'Please select your role',
+            satisfaction: 'Please select a satisfaction level'
+        };
+
+        function validateField(fieldName) {
+            let isValid = true;
+            const errorElement = document.getElementById(`${fieldName}-error`);
+
+            if (fieldName === 'name') {
+                isValid = nameInput.value.trim() !== '';
+                errorElement.textContent = isValid ? '' : errorMessages.name;
+                errorElement.style.display = isValid ? 'none' : 'block';
+            } else if (fieldName === 'role') {
+                isValid = roleSelect.value !== '';
+                errorElement.textContent = isValid ? '' : errorMessages.role;
+                errorElement.style.display = isValid ? 'none' : 'block';
+            } else if (fieldName === 'satisfaction') {
+                isValid = Array.from(satisfactionRadios).some(radio => radio.checked);
+                errorElement.textContent = isValid ? '' : errorMessages.satisfaction;
+                errorElement.style.display = isValid ? 'none' : 'block';
+            }
+
+            return isValid;
+        }
+
+        function updateErrorSummary() {
+            const nameValid = validateField('name');
+            const roleValid = validateField('role');
+            const satisfactionValid = validateField('satisfaction');
+
+            const errors = [];
+            if (!nameValid) errors.push(errorMessages.name);
+            if (!roleValid) errors.push(errorMessages.role);
+            if (!satisfactionValid) errors.push(errorMessages.satisfaction);
+
+            if (errors.length > 0) {
+                errorList.innerHTML = errors.map(err => `<li>${err}</li>`).join('');
+                errorSummary.style.display = 'block';
+            } else {
+                errorSummary.style.display = 'none';
+            }
+
+            submitBtn.disabled = errors.length > 0;
+        }
+
+        // Check on input/change events
+        nameInput.addEventListener('input', updateErrorSummary);
+        roleSelect.addEventListener('change', updateErrorSummary);
+        satisfactionRadios.forEach(radio => {
+            radio.addEventListener('change', updateErrorSummary);
+        });
+
+        // Validate on form submission
+        form.addEventListener('submit', (e) => {
+            updateErrorSummary();
+            if (submitBtn.disabled) {
+                e.preventDefault();
+                errorSummary.focus();
+            }
+        });
+
+        // Initial check
+        updateErrorSummary();
+    </script>
 </section>
 {% endblock %}

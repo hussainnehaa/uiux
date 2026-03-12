@@ -1,0 +1,5 @@
+<nav>
+    <a href="{{ url_for('home') }}" class="nav-link{% if request.endpoint=='home' %} active{% endif %}"{% if request.endpoint=='home' %} aria-current="page"{% endif %}>Home</a>
+    <a href="{{ url_for('survey') }}" class="nav-link{% if request.endpoint=='survey' %} active{% endif %}"{% if request.endpoint=='survey' %} aria-current="page"{% endif %}>Survey</a>
+    <a href="{{ url_for('about') }}" class="nav-link{% if request.endpoint=='about' %} active{% endif %}"{% if request.endpoint=='about' %} aria-current="page"{% endif %}>About</a>
+</nav>
